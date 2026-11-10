@@ -10,12 +10,13 @@ apt:
   - pulseaudio
 
 pip:
-  - Adafruit-Blinka-Raspberry-Pi-PWM
-  - adafruit-circuitpython-motor
-  - adafruit-circuitpython-pca9685
-  - adafruit-circuitpython-busdevice
-  - adafruit-circuitpython-ssd1306
-  - adafruit-circuitpython-ads7830
+  # - Adafruit-Blinka-Raspberry-Pi-PWM
+  # - adafruit-circuitpython-motor
+  # - adafruit-circuitpython-pca9685
+  # - adafruit-circuitpython-busdevice
+  # - adafruit-circuitpython-ssd1306
+  # - adafruit-circuitpython-ads7830
+  # - rpi_ws281x
   - pillow
   - luma.oled
   - mpu6050-raspberrypi
@@ -32,4 +33,4 @@ pip:
   - sherpa-onnx-bin
 
 pip_rpi5:
-  - Adafruit-Blinka-Raspberry-Pi5-Neopixel
+  # - Adafruit-Blinka-Raspberry-Pi5-Neopixel
