@@ -23,5 +23,5 @@ pip:
   - psutil
   - websockets
   - sherpa-onnx
-  - sherpa-onnx-bin
+  # - sherpa-onnx-bin
 
