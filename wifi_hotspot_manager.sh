@@ -3,7 +3,7 @@
 # Configuration parameters - modify these values according to your needs
 # SYSTEM_WIFI_CONN="preconfigured"  # Default connection name for Bookworm system
 HOTSPOT_SSID="Adeept_Robot"
-SYSTEM_WIFI_CONN=$(nmcli connection show | grep -w "wifi" | grep -v "$HOTSPOT_SSID" | awk '{print $1}')  # Default connection name for Bookworm and Trixie system
+SYSTEM_WIFI_CONN=$(nmcli connection show | grep -w "wifi" | grep -v "$HOTSPOT_SSID" | awk '{print $1}' | head -n 1)  # Default connection name for Bookworm and Trixie system
 HOTSPOT_PASSWORD="12345678"  # At least 8 characters
 HOTSPOT_INTERFACE="wlan0"
 WIFI_AP_GATEWAY="192.168.4.1"
@@ -16,7 +16,8 @@ done
 
 # Check WiFi connection status (for preconfigured connection)
 check_wifi_connection() {
-    # Check if preconfigured connection is active
+    # Without a name "grep -q ''" matches anything, so guard the empty case
+    [ -n "$SYSTEM_WIFI_CONN" ] || return 1
     nmcli connection show --active | grep -q "$SYSTEM_WIFI_CONN"
     return $?
 }
@@ -80,15 +81,23 @@ start_hotspot() {
 
 # Main logic
 main() {
-    # First disconnect all possible connections
+    # No saved Wi-Fi profile (fresh image, or nothing preconfigured): there is
+    # nothing to disconnect and nothing to connect, so start the hotspot now.
+    if [ -z "$SYSTEM_WIFI_CONN" ]; then
+        echo "No preconfigured WiFi found, starting hotspot directly"
+        start_hotspot
+        exit 0
+    fi
+
+    # Disconnect the saved profile and any stale hotspot before trying again
     nmcli connection down id "$SYSTEM_WIFI_CONN" > /dev/null 2>&1
     nmcli connection down id "$HOTSPOT_SSID" > /dev/null 2>&1
-    
+
     # Attempt to connect to system preconfigured WiFi
     if connect_wifi; then
         exit 0
     fi
-    
+
     # If WiFi connection fails, start hotspot
     start_hotspot
 }
